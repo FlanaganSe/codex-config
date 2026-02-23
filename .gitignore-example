@@ -1,0 +1,31 @@
+# Codex workflow artifacts
+.plans/*.md
+
+# Optional local Codex overrides
+.codex/config.local.toml
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+.wrangler/
+
+# Environment
+.env*
+.dev.vars
+
+# OS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Test
+test-results/
+playwright-report/
+playwright/.clerk/
+
+# Misc
+*.tsbuildinfo
