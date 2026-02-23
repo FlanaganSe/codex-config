@@ -1,5 +1,7 @@
 # codex-config
 
+Sean Note: this one I have no idea if it follows good or working practice. 
+
 A reusable Codex configuration template. Copy `.codex/`, `.agents/`, and `AGENTS.md` into a project to get a structured workflow that mirrors the original Claude template in Codex-native format.
 Validated against official Codex docs and changelog guidance current as of February 2026.
 
