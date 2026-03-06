@@ -1,10 +1,10 @@
 ---
-description: Non-negotiable project rules. Violations must be flagged immediately.
+description: Non-negotiable project rules. If placeholders remain, treat this file as empty.
 ---
 # Immutable Rules
 
-1. **[Rule]** - [justification]
-2. **[Rule]** - [justification]
-3. **[Rule]** - [justification]
+Placeholder template. If bracketed entries remain, this file is non-authoritative.
 
-<!-- Add new invariants as discovered, with one-line justification. -->
+1. **[Rule]** - [why]
+2. **[Rule]** - [why]
+3. **[Rule]** - [why]

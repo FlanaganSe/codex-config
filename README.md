@@ -1,117 +1,94 @@
 # codex-config
 
-Sean Note: this one I have no idea if it follows good or working practice. 
+Reusable Codex boilerplate for March 2026-era Codex CLI and IDE workflows.
 
-A reusable Codex configuration template. Copy `.codex/`, `.agents/`, and `AGENTS.md` into a project to get a structured workflow that mirrors the original Claude template in Codex-native format.
-Validated against official Codex docs and changelog guidance current as of February 2026.
-
----
+This template is intentionally Codex-native: thin root instructions, explicit workflow skills, OpenAI Docs MCP, and template files that stay non-authoritative until you fill them in.
 
 ## What this gives you
 
-A six-step workflow for building features with Codex skills:
-
-```
-$prd "description"   -> writes .plans/prd.md
-$research            -> researcher role investigates codebase
-$plan                -> generates implementation plan
-  -> you review plan.md and approve
-$milestone           -> splits plan, executes milestone by milestone
-$verify              -> runs checks via verifier role
-$review              -> fresh-context bug review via reviewer role
-```
-
-Each step produces a file. The next step reads it. You control when to advance.
-
----
+- A thin root `AGENTS.md` focused on commands, constraints, and documentation hotspots
+- Explicit workflow skills for optional PRD/research/plan/milestone/verify/review flows
+- Specialist agents for research, review, and verification
+- Project-level Codex defaults for approvals, sandboxing, fallback instruction filenames, and multi-agent limits
+- OpenAI Docs MCP wiring for current OpenAI/Codex/API questions
 
 ## Directory structure
 
 ```text
 .codex/
-├── config.toml                 # Team defaults: sandbox, approvals, roles
+├── config.toml                    # Team defaults: model, sandbox, agents, MCP
+├── config.local.toml.example      # Personal override example
 ├── rules/
-│   └── default.rules           # Command safety rules for escalated execution
+│   └── default.rules              # Command gating rules with inline tests
 └── agents/
-    ├── researcher.toml         # Read-mostly research role
-    ├── reviewer.toml           # Fresh-context reviewer role
-    └── verifier.toml           # Verification-only role
+    ├── researcher.toml            # Research-focused role
+    ├── reviewer.toml              # Fresh-context reviewer role
+    └── verifier.toml              # Verification-only role
 .agents/
 ├── skills/
-│   ├── prd/                    # $prd
-│   ├── research/               # $research
-│   ├── plan/                   # $plan
-│   ├── milestone/              # $milestone
-│   ├── verify/                 # $verify
-│   └── review/                 # $review
+│   ├── prd/
+│   ├── research/
+│   ├── plan/
+│   ├── milestone/
+│   ├── verify/
+│   └── review/
 ├── rules/
-│   ├── immutable.md            # Non-negotiable rules
-│   ├── conventions.md          # Code style and patterns
-│   └── stack.md                # Technology choices
+│   ├── immutable.md               # Non-negotiable rules template
+│   ├── conventions.md             # Code conventions template
+│   └── stack.md                   # Stack template
 .plans/
-└── *.md                        # Ephemeral PRD/research/plan artifacts (gitignored)
-AGENTS.md                       # Root instructions auto-loaded by Codex
+└── *.md                           # Ephemeral workflow artifacts
+AGENTS.md                          # Root instructions auto-loaded by Codex
 ```
 
----
+## Best-practice defaults in this version
+
+- `gpt-5.3-codex` as the default coding model
+- `personality = "pragmatic"` for concise coding-oriented interaction
+- `project_doc_fallback_filenames = ["CLAUDE.md"]` for mixed-agent repos
+- `agents.max_depth = 1` and `agents.max_threads = 4` to constrain multi-agent fan-out
+- Repo workflow skills marked explicit-only
+- Root `AGENTS.md` tells Codex to use OpenAI Docs MCP automatically for OpenAI-related work
 
 ## Setup in a new project
 
 1. Copy `.codex/`, `.agents/`, and `AGENTS.md` into the target repo.
-2. Fill in `AGENTS.md` with real project commands and description.
-3. Fill in `.agents/rules/stack.md` with actual runtime/framework/test tooling.
-4. Add real invariants to `.agents/rules/immutable.md`.
+2. Replace the placeholder project name, description, commands, and real constraints in `AGENTS.md`.
+3. Fill in `.agents/rules/immutable.md`, `.agents/rules/stack.md`, and any real conventions.
+4. Add real architecture notes to `docs/architecture.md` and ADRs to `docs/decisions.md`.
 5. Add these entries to `.gitignore`:
    ```gitignore
    .plans/*.md
    .codex/config.local.toml
    ```
 6. Trust the project in Codex so `.codex/config.toml` is applied.
+7. If you use subsystem-specific rules, place them in nested `AGENTS.md` files close to the relevant code instead of expanding the root file.
 
----
+## Workflow philosophy
 
-## How the workflow runs
+This boilerplate does not force every task through a PRD/research/plan pipeline.
 
-Planning phase:
-- `$prd "add user auth"` writes a concise PRD.
-- Optionally add external notes to `.plans/research.md`.
-- `$research` investigates and appends findings.
-- `$plan` generates a step-by-step implementation plan. Review before execution.
+Use the workflow skills only when they add value:
+- ambiguous feature work
+- cross-cutting or high-risk changes
+- tasks that need explicit review checkpoints
+- tasks where you want durable plan artifacts in `.plans/`
 
-Execution phase:
-- `$milestone` splits the plan into small milestones and executes sequentially.
-- After each milestone it runs checks, verifies, reviews, and then proceeds.
+For straightforward coding work, modern Codex best practice is to implement directly and keep the instruction surface small.
 
-Between milestones, use `/clear` to reset context if needed.
+## OpenAI Docs MCP
 
----
+This template configures the public OpenAI Docs MCP server:
+- `openaiDeveloperDocs` -> `https://developers.openai.com/mcp`
 
-## Critical translation notes
+The root `AGENTS.md` instructs Codex to use the Docs MCP automatically for OpenAI-related questions. If you want an explicit docs-first command, install the curated `openai-docs` skill in user scope.
 
-What stayed near-identical:
-- Same PRD -> research -> plan -> milestone -> verify -> review flow.
-- Same three specialist roles (researcher, verifier, reviewer).
-- Same immutable/conventions/stack docs and plan artifacts model.
+## Notes on `CLAUDE.md`, `.claude/`, and `docs/`
 
-What changed for Codex best practice:
-- Claude hooks were replaced by `.codex/rules/*.rules` (Codex-native command gating).
-- Claude allow/ask/deny permission lists became `approval_policy` + sandbox mode + rules.
-- `CLAUDE.md` became root `AGENTS.md` (Codex instruction entry point).
-- Role definitions moved from markdown agent files to `.codex/agents/*.toml`.
-- Plan artifacts moved from `.agents/plans/` to `.plans/` because `.agents/` is protected read-only in Codex `workspace-write` sandbox.
+- `CLAUDE.md` is configured as a fallback instruction filename if `AGENTS.md` is absent.
+- Nested `.claude/**/*.md` files are treated as supporting references, not auto-loaded instruction files.
+- `docs/` and `.claude/` are still useful documentation hotspots; mention them in `AGENTS.md` and link them from skills when they are relevant.
 
-High-value small defaults added:
-- `web_search = "cached"` to keep web lookups deterministic and lower-cost by default.
-- `agents.max_threads = 4` to cap multi-agent concurrency and prevent noisy fan-out.
-- Ready-to-use security profiles: `strict`, `readonly`, and `full_auto`.
+## Personal overrides
 
-What does not translate directly:
-- Per-tool path denylists like `Read(**/.env*)` are not a first-class Codex config primitive.
-  They are enforced here via AGENTS policy and should be backed by org-level safeguards.
-
----
-
-## Local personal overrides
-
-Use user config (`~/.codex/config.toml`) or profiles for personal defaults.  
-This template includes `.codex/config.local.toml.example` as a copy source; keep local overrides uncommitted.
+Use `~/.codex/config.toml` or user profiles for personal defaults. Keep repo-local overrides uncommitted.

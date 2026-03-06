@@ -1,23 +1,15 @@
 ---
 name: plan
-description: Generate an implementation plan from PRD and research.
+description: Explicit: write .plans/plan.md for review before coding.
 ---
-Read:
-- `.plans/prd.md` (requirements)
-- `.plans/research.md` (investigation findings)
+Read `.plans/prd.md`, `.plans/research.md`, and the relevant source files.
 
-Then read the relevant source files to understand the current state.
+Write `.plans/plan.md` with:
+1. Summary
+2. Files to change
+3. Files to create
+4. Ordered steps with verification commands
+5. Risks
+6. Open questions
 
-Write to `.plans/plan.md`:
-
-1. Summary - one paragraph on the approach
-2. Files to change - each file with what changes and why
-3. Files to create - each new file with its purpose
-4. Steps - numbered and ordered, each with:
-   - Step N: [description]
-   - Files: [which files]
-   - Verify: [command to confirm correctness]
-5. Risks - what could go wrong
-6. Open questions - anything needing human input
-
-Do not implement. Write the plan and stop for human review.
+Do not implement. Stop after writing the plan.

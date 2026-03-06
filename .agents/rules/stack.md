@@ -1,7 +1,9 @@
 ---
-description: Technology choices and constraints.
+description: Technology choices and constraints. If placeholders remain, treat this file as empty.
 ---
 # Stack
+
+Placeholder template.
 
 - **Runtime**: [technology]
 - **Frontend**: [technology]

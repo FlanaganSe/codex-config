@@ -1,43 +1,92 @@
-# Command gating rules for escalated/out-of-sandbox execution.
+# Command gating rules for out-of-sandbox execution.
+# Keep these rules narrow and add inline tests so Codex validates them on load.
 
 prefix_rule(
   pattern = ["rm", "-rf"],
   decision = "forbidden",
   justification = "Use safer deletion patterns to avoid data loss.",
+  match = [
+    "rm -rf dist",
+    "rm -rf ./tmp",
+  ],
+  not_match = [
+    "rm -r dist",
+  ],
 )
 
 prefix_rule(
   pattern = ["git", "push"],
   decision = "forbidden",
   justification = "Push from your own shell after explicit review.",
+  match = [
+    "git push",
+    "git push origin main",
+  ],
+  not_match = [
+    "git pushy",
+  ],
 )
 
 prefix_rule(
   pattern = ["git", "reset", "--hard"],
   decision = "forbidden",
   justification = "Hard reset is destructive and can remove uncommitted work.",
+  match = [
+    "git reset --hard",
+    "git reset --hard HEAD~1",
+  ],
+  not_match = [
+    "git reset --soft HEAD~1",
+  ],
 )
 
 prefix_rule(
   pattern = ["git", "add"],
   decision = "prompt",
   justification = "Staging changes should be explicit.",
+  match = [
+    "git add .",
+    "git add README.md",
+  ],
+  not_match = [
+    "git addendum",
+  ],
 )
 
 prefix_rule(
   pattern = ["git", "commit"],
   decision = "prompt",
   justification = "Committing should remain user-approved.",
+  match = [
+    "git commit -m test",
+    "git commit --amend",
+  ],
+  not_match = [
+    "git commits",
+  ],
 )
 
 prefix_rule(
   pattern = ["curl"],
   decision = "prompt",
   justification = "Network downloads require explicit approval.",
+  match = [
+    "curl https://example.com",
+    "curl -L https://example.com/file.tgz",
+  ],
+  not_match = [
+    "curling",
+  ],
 )
 
 prefix_rule(
   pattern = ["wget"],
   decision = "forbidden",
   justification = "Use curl with explicit approval instead.",
+  match = [
+    "wget https://example.com/file.tgz",
+  ],
+  not_match = [
+    "wgetter",
+  ],
 )

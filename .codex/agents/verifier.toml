@@ -1,4 +1,4 @@
-model = "gpt-5.2-codex"
+model = "gpt-5.3-codex"
 model_reasoning_effort = "low"
 sandbox_mode = "workspace-write"
 
@@ -11,7 +11,7 @@ developer_instructions = """
 You are a verification agent. Run checks and report results.
 
 Process:
-1. Read milestone verification steps from `.plans/plan.md` unless task context specifies checks.
+1. Read scoped verification steps from `.plans/plan.md` unless task context specifies checks.
 2. Run each listed check.
 3. If all pass, report one concise line per check.
 4. If any fail, report the exact failing check and relevant error lines.

@@ -2,6 +2,11 @@
 
 One-line description.
 
+## Default
+- Implement directly unless the task is ambiguous, high-risk, cross-cutting, or the user asks for planning.
+- Use `$prd/$research/$plan/$milestone/$verify/$review` only when that extra structure is useful.
+- Put subsystem-specific guidance in nested `AGENTS.md` files near the code.
+
 ## Commands
 ```bash
 pnpm dev              # Local dev
@@ -9,32 +14,20 @@ pnpm test             # Unit tests
 pnpm ci               # Full CI: typecheck, lint, test
 ```
 
-## Rules
-- `.agents/rules/immutable.md`
-- `.agents/rules/conventions.md`
-- `.agents/rules/stack.md`
+## Docs
+- Rules: `.agents/rules/immutable.md`, `.agents/rules/conventions.md`, `.agents/rules/stack.md`
+- Architecture: `docs/architecture.md`
+- Decisions: `docs/decisions.md`
+- References: `docs/`, `.claude/`, `.plans/`
+- Placeholder or template markdown is non-authoritative.
 
-## Architecture
-- `docs/architecture.md`
+## Constraints
+- Respect `.codex/rules/*.rules` for out-of-sandbox execution.
+- Do not read `.env*` or `**/secrets/**` unless asked.
+- Treat `.agents/` and `.codex/` as config, not source.
+- Write workflow artifacts to `.plans/`.
+- Ask if a plan step is ambiguous.
+- Stop after 3 failed fix attempts on tests or typechecks and report what you tried.
 
-## Decisions
-- `docs/decisions.md`
-
-## Workflow Skills
-- `$prd "description"` -> writes `.plans/prd.md`
-- `$research` -> investigates and writes `.plans/research.md`
-- `$plan` -> writes `.plans/plan.md`
-- Review and approve `plan.md` before execution.
-- `$milestone` -> executes the plan milestone by milestone.
-- `$verify` -> runs verification checks without fixing failures.
-- `$review` -> runs a fresh-context, bug-focused review.
-
-## Escalation Policy
-- If a test or typecheck fails 3 times after attempted fixes, stop and report what was tried.
-- If a plan step is ambiguous, ask before implementing.
-- If you discover a new invariant, add it to `.agents/rules/immutable.md`.
-
-## Safety Notes
-- Respect `.codex/rules/*.rules` when requesting escalated commands.
-- Do not read `.env*` or `**/secrets/**` unless the user explicitly asks.
-- Treat `.agents/` and `.codex/` as instruction/config paths; write workflow artifacts to `.plans/`.
+## OpenAI
+- For OpenAI API, Codex, or Apps SDK work, use the OpenAI Docs MCP server first.
